@@ -61,10 +61,3 @@ spec:
             - name: breakages
               persistentVolumeClaim:
                 claimName: {{ .Values.environment }}-website-v4-breakages
-          nodeSelector:
-            bnjns.uk/owner: backstage
-          tolerations:
-            - key: bnjns.uk/reserved-for
-              operator: Equal
-              value: backstage
-              effect: NoSchedule
