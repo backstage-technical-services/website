@@ -1,6 +1,3 @@
-# Helm, k3s, etc
-/chart/ @backstage-technical-services/devops
-
 # Docker
 .docker/       @backstage-technical-services/devops
 .dockerignore  @backstage-technical-services/devops

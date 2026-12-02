@@ -76,25 +76,45 @@ jobs:
   staging:
     runs-on: ubuntu-latest
     environment: staging
+    permissions:
+      contents: read
     needs: [manifest]
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/helm-deploy
         with:
-          k8s-url: ${{ vars.K8S_SERVER_URL }}
-          k8s-secret: ${{ secrets.K8S_SERVICE_ACCOUNT_SECRET }}
-          environment: staging
-          sha: ${{ github.sha }}
+          repository: backstage-technical-services/eks-k8s
+          ssh-key: ${{ secrets.EKS_K8S_DEPLOY_KEY }}
+          path: eks-k8s
+      - name: Commit the image tag
+        working-directory: eks-k8s
+        run: |
+          sed -i "\|- name: ${ECR_URL}\$|,\|newTag:|s|newTag: .*|newTag: '${GITHUB_SHA}'|" sites/website-v4/overlays/staging/kustomization.yaml
+          grep -q "newTag: '${GITHUB_SHA}'" sites/website-v4/overlays/staging/kustomization.yaml
+          git diff --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --all --message "chore(staging-website-v4): update the image to ${GITHUB_SHA}"
+          git push
 
   prod:
     runs-on: ubuntu-latest
     environment: prod
+    permissions:
+      contents: read
     needs: [manifest, staging]
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/helm-deploy
         with:
-          k8s-url: ${{ vars.K8S_SERVER_URL }}
-          k8s-secret: ${{ secrets.K8S_SERVICE_ACCOUNT_SECRET }}
-          environment: prod
-          sha: ${{ github.sha }}
+          repository: backstage-technical-services/eks-k8s
+          ssh-key: ${{ secrets.EKS_K8S_DEPLOY_KEY }}
+          path: eks-k8s
+      - name: Commit the image tag
+        working-directory: eks-k8s
+        run: |
+          sed -i "\|- name: ${ECR_URL}\$|,\|newTag:|s|newTag: .*|newTag: '${GITHUB_SHA}'|" sites/website-v4/overlays/prod/kustomization.yaml
+          grep -q "newTag: '${GITHUB_SHA}'" sites/website-v4/overlays/prod/kustomization.yaml
+          git diff --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --all --message "chore(prod-website-v4): update the image to ${GITHUB_SHA}"
+          git push

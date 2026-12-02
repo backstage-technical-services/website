@@ -106,6 +106,11 @@ Merging to `main` will then deploy the site:
 - Automatically deployed to <https://staging.bts-crew.com>
 - Deploying to production can then be manually approved by an authorised user
 
+Each deployment sets the new image tag, the commit SHA, in
+[eks-k8s](https://github.com/backstage-technical-services/eks-k8s)'s
+`sites/website-v4/overlays/<environment>/kustomization.yaml` and pushes it to `main`, where Argo CD deploys it. It
+pushes with a deploy key on eks-k8s, whose private key is the `EKS_K8S_DEPLOY_KEY` Actions secret.
+
 [contribution-guide]: https://github.com/backstage-technical-services/hub/blob/main/Contributing.md
 [prerequisites]: https://github.com/backstage-technical-services/hub/blob/master/docs/contributing/Developing.md#pre-requisites
 [slack]: https://bts-website.slack.com
